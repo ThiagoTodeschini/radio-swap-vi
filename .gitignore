@@ -1,0 +1,7 @@
+__pycache__/
+*.pyc
+plan*.json
+extras/
+radioswap-backup/
+*.ogg
+*.bin

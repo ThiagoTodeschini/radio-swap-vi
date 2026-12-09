@@ -1,0 +1,252 @@
+{
+ "st_113d74000": {
+  "texture": 6586,
+  "hash": "a9f0c7e3951a62e2",
+  "width": 256,
+  "height": 256,
+  "fmt": 784,
+  "chunk_offset": 555607808,
+  "supported": false,
+  "why": "format 0x310 is not BC1"
+ },
+ "st_11cea9000": {
+  "texture": 9128,
+  "hash": "e9165d5ef981d091",
+  "width": 256,
+  "height": 256,
+  "fmt": 568,
+  "chunk_offset": 768154112,
+  "supported": true,
+  "why": null
+ },
+ "st_1238d0000": {
+  "texture": 1192,
+  "hash": "1e309f2c63eeb493",
+  "width": 256,
+  "height": 256,
+  "fmt": 568,
+  "chunk_offset": 101489408,
+  "supported": true,
+  "why": null
+ },
+ "st_13b66d000": {
+  "texture": 618,
+  "hash": "1047634647d264e3",
+  "width": 256,
+  "height": 256,
+  "fmt": 568,
+  "chunk_offset": 53764864,
+  "supported": true,
+  "why": null
+ },
+ "st_142c16000": {
+  "texture": 1787,
+  "hash": "2e4eface3675392e",
+  "width": 256,
+  "height": 256,
+  "fmt": 568,
+  "chunk_offset": 154876160,
+  "supported": true,
+  "why": null
+ },
+ "st_150349000": {
+  "texture": 4381,
+  "hash": "718dc4e912037335",
+  "width": 256,
+  "height": 256,
+  "fmt": 784,
+  "chunk_offset": null,
+  "supported": false,
+  "why": "format 0x310 is not BC1"
+ },
+ "st_160805000": {
+  "texture": 7528,
+  "hash": "c17c29bfcf53a50c",
+  "width": 256,
+  "height": 256,
+  "fmt": 568,
+  "chunk_offset": 632980224,
+  "supported": true,
+  "why": null
+ },
+ "st_16d431000": {
+  "texture": 2400,
+  "hash": "3deba55f48dff63c",
+  "width": 256,
+  "height": 256,
+  "fmt": 568,
+  "chunk_offset": 207925248,
+  "supported": true,
+  "why": null
+ },
+ "st_18184a000": {
+  "texture": 1717,
+  "hash": "2c53570927ddeffb",
+  "width": 256,
+  "height": 256,
+  "fmt": 784,
+  "chunk_offset": 149285120,
+  "supported": false,
+  "why": "format 0x310 is not BC1"
+ },
+ "st_18a5f8000": {
+  "texture": 639,
+  "hash": "10a999ef905e45be",
+  "width": 256,
+  "height": 256,
+  "fmt": 784,
+  "chunk_offset": 55562240,
+  "supported": false,
+  "why": "format 0x310 is not BC1"
+ },
+ "st_19296d000": {
+  "texture": 9926,
+  "hash": "fd6bf09db2eff2d0",
+  "width": 256,
+  "height": 256,
+  "fmt": 568,
+  "chunk_offset": 837976320,
+  "supported": true,
+  "why": null
+ },
+ "st_1ac875000": {
+  "texture": 8687,
+  "hash": "de373e51e225568f",
+  "width": 256,
+  "height": 256,
+  "fmt": 568,
+  "chunk_offset": 729875712,
+  "supported": true,
+  "why": null
+ },
+ "st_1b3219000": {
+  "texture": 7221,
+  "hash": "ba05ab4c4eeb3867",
+  "width": 256,
+  "height": 256,
+  "fmt": 568,
+  "chunk_offset": 607547392,
+  "supported": true,
+  "why": null
+ },
+ "st_1dec2e000": {
+  "texture": 714,
+  "hash": "126e65a7c5022869",
+  "width": 256,
+  "height": 256,
+  "fmt": 568,
+  "chunk_offset": 61138432,
+  "supported": true,
+  "why": null
+ },
+ "st_1eb2fe000": {
+  "texture": 7718,
+  "hash": "c5f0175e7adb39d0",
+  "width": 256,
+  "height": 256,
+  "fmt": 568,
+  "chunk_offset": 650944512,
+  "supported": true,
+  "why": null
+ },
+ "st_1f8e04000": {
+  "texture": 623,
+  "hash": "105acb2a26a0e144",
+  "width": 256,
+  "height": 256,
+  "fmt": 784,
+  "chunk_offset": 53934592,
+  "supported": false,
+  "why": "format 0x310 is not BC1"
+ },
+ "st_202996000": {
+  "texture": 5897,
+  "hash": "998ce7caf79b6b77",
+  "width": 256,
+  "height": 256,
+  "fmt": 568,
+  "chunk_offset": 499661056,
+  "supported": true,
+  "why": null
+ },
+ "st_20bc8f000": {
+  "texture": 6408,
+  "hash": "a5832a72153db6a1",
+  "width": 256,
+  "height": 256,
+  "fmt": 568,
+  "chunk_offset": 538062848,
+  "supported": true,
+  "why": null
+ },
+ "st_218379000": {
+  "texture": 881,
+  "hash": "16e5aaf4681f32fd",
+  "width": 256,
+  "height": 256,
+  "fmt": 568,
+  "chunk_offset": 76045056,
+  "supported": true,
+  "why": null
+ },
+ "st_222587000": {
+  "texture": 449,
+  "hash": "0becec32ec868791",
+  "width": 256,
+  "height": 256,
+  "fmt": 568,
+  "chunk_offset": 37768192,
+  "supported": true,
+  "why": null
+ },
+ "st_235918000": {
+  "texture": 8452,
+  "hash": "d7e05effc431294a",
+  "width": 256,
+  "height": 256,
+  "fmt": 568,
+  "chunk_offset": 710129920,
+  "supported": true,
+  "why": null
+ },
+ "st_24b045000": {
+  "texture": 7524,
+  "hash": "c176ec7c3d4760fc",
+  "width": 256,
+  "height": 256,
+  "fmt": 784,
+  "chunk_offset": 632746496,
+  "supported": false,
+  "why": "format 0x310 is not BC1"
+ },
+ "st_25fd5b000": {
+  "texture": 1228,
+  "hash": "1f5a153c36033d58",
+  "width": 256,
+  "height": 256,
+  "fmt": 568,
+  "chunk_offset": 104080640,
+  "supported": true,
+  "why": null
+ },
+ "st_26c415000": {
+  "texture": 2601,
+  "hash": "4359c7f4810a61c7",
+  "width": 256,
+  "height": 256,
+  "fmt": 568,
+  "chunk_offset": 224491520,
+  "supported": true,
+  "why": null
+ },
+ "st_1d154c000": {
+  "texture": 9418,
+  "hash": "f045f1841e047b7f",
+  "width": 256,
+  "height": 256,
+  "fmt": 568,
+  "chunk_offset": 791044096,
+  "supported": true,
+  "why": null
+ }
+}

@@ -1,0 +1,179 @@
+{
+ "st_113d74000": {
+  "name": "AfroBank FM",
+  "labels": [
+   "0x337D0D6F",
+   "0xF3992334"
+  ]
+ },
+ "st_11cea9000": {
+  "name": "Back Country Radio",
+  "labels": [
+   "0xD667A814",
+   "0xF2082835"
+  ]
+ },
+ "st_1238d0000": {
+  "name": "Circoloco Records Radio",
+  "labels": [
+   "0x63F48468",
+   "0xE3D4F136"
+  ]
+ },
+ "st_13b66d000": {
+  "name": "Cocoteo FM",
+  "labels": [
+   "0x0D6FD997",
+   "0xA9A65866"
+  ]
+ },
+ "st_142c16000": {
+  "name": "Dirty South Classics",
+  "labels": [
+   "0x5D53A70E",
+   "0xCBC02B72"
+  ]
+ },
+ "st_160805000": {
+  "name": "Emotion 98.3",
+  "labels": [
+   "0x1187694E",
+   "0x6C585BEC"
+  ]
+ },
+ "st_16d431000": {
+  "name": "Flash FM",
+  "labels": [
+   "0x1E7F3949",
+   "0x89290E4E"
+  ]
+ },
+ "st_18184a000": {
+  "name": "Gloriana Blues Radio",
+  "labels": [
+   "0x683C476C",
+   "0xBD3EE99F"
+  ]
+ },
+ "st_18a5f8000": {
+  "name": "The Sniper of La Perle",
+  "labels": [
+   "0x01D91B6E",
+   "0x125C0A7E",
+   "0x22160973",
+   "0x34145E3B",
+   "0x62F64FB3",
+   "0x6E34A60D"
+  ]
+ },
+ "st_19296d000": {
+  "name": "Honey FM",
+  "labels": [
+   "0xBD4F1E73",
+   "0xC342E2E1"
+  ]
+ },
+ "st_1ac875000": {
+  "name": "Kaleidoscope FM",
+  "labels": [
+   "0x74CA12B9",
+   "0xEF31C3E4"
+  ]
+ },
+ "st_1b3219000": {
+  "name": "Leonida Jazz Radio",
+  "labels": [
+   "0x0D1D1DEF",
+   "0xBDDC59F0"
+  ]
+ },
+ "st_1dec2e000": {
+  "name": "Radio La Ola",
+  "labels": [
+   "0x1E46DD6F",
+   "0xCBD7787F"
+  ]
+ },
+ "st_1eb2fe000": {
+  "name": "Radio On-U",
+  "labels": [
+   "0x2D31AB60",
+   "0x84569CC2"
+  ]
+ },
+ "st_1f8e04000": {
+  "name": "Stockyard FM",
+  "labels": [
+   "0xCBECB4F9"
+  ]
+ },
+ "st_202996000": {
+  "name": "Symphony FM",
+  "labels": [
+   "0x43A002AA",
+   "0x52D5C2C4"
+  ]
+ },
+ "st_20bc8f000": {
+  "name": "The Chamber 106.6",
+  "labels": [
+   "0x5869FB39",
+   "0x9EE727FD"
+  ]
+ },
+ "st_218379000": {
+  "name": "The Wipe",
+  "labels": [
+   "0x5471EBAA",
+   "0xCBCA9AA8"
+  ]
+ },
+ "st_222587000": {
+  "name": "V-Rock",
+  "labels": [
+   "0x46BFF9F2",
+   "0xC93A6878"
+  ]
+ },
+ "st_235918000": {
+  "name": "Vice City Rap Radio",
+  "labels": []
+ },
+ "st_24b045000": {
+  "name": "Vice City FM",
+  "labels": [
+   "0x41FC48D3",
+   "0xF7AA5DA0"
+  ]
+ },
+ "st_25fd5b000": {
+  "name": "WKTT Talk Radio",
+  "labels": []
+ },
+ "st_26c415000": {
+  "name": "Worldwide FM",
+  "labels": [
+   "0x9616EE83",
+   "0xACBC6409"
+  ]
+ },
+ "st_1d154c000": {
+  "name": "DJ EFN & N.O.R.E.",
+  "labels": []
+ },
+ "st_150349000": {
+  "name": "The Vault",
+  "labels": [
+   "0x0D3078E8",
+   "0x0D9287A4",
+   "0x142B7313",
+   "0x2024ACC8",
+   "0x3BDF01CA",
+   "0x3E16338A",
+   "0x65D3B821",
+   "0x6C6E7C4A",
+   "0x914C61B6",
+   "0x9DA20089"
+  ]
+ }
+}
