@@ -11,6 +11,7 @@ import struct
 import subprocess
 import tempfile
 
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 PAGE = 0x800
 PACKET = 320
 TOC = 0xFC
@@ -58,7 +59,11 @@ class Container:
         blocks, block_size, self.channels = _u32(h, fo), _u32(h, fo + 4), _u32(h, fo + 8)
         self.size = max(max(c[1] + c[2] for ch in streams for c in ch), doff + dsize)
         self.data = bytearray(read_at(rpf, off, self.size))
-        self.slots = []
+        # A club mix holds three stereo streams: the music, the crowd and the room. The music is the one
+        # with the lowest signed headroom (the loudest).
+        head = [struct.unpack_from("<h", h, fo + 12 + 16 * i + 8)[0] for i in range(self.channels)]
+        self.music = head.index(min(head))
+        self.layers = [[] for _ in range(self.channels)]
         for blk in range(blocks):
             base = doff + blk * block_size
             counts = [_u32(self.data, base + c * 0x18 + 4) for c in range(self.channels)]
@@ -70,10 +75,10 @@ class Container:
                         ln = _u16(self.data, p)
                         if ln == 0:
                             break
-                        if c == 0:
-                            self.slots.append((p + 2, ln))
+                        self.layers[c].append((p + 2, ln))
                         p += 2 + ln
                 pos += ne * PAGE
+        self.slots = self.layers[0] if self.channels != 3 else self.layers[self.music]
 
     def music_slots(self):
         """The full-size packets after the leading silence: the ones a new song fills."""
@@ -86,8 +91,27 @@ class Container:
         ms = self.music_slots()
         return self.channels == 1 and bool(ms) and all(self.data[p] == TOC for p, _ in ms[:50])
 
+    def club(self):
+        """A club mix: three layers, each a whole stereo stream in the songs' own format."""
+        return self.channels == 3 and all(
+            len(x) == len(self.slots) and sum(n != PACKET for _, n in x) < 50 and all(self.data[p] == TOC for p, _ in x[:50])
+            for x in self.layers)
+
     def seconds(self):
         return len(self.music_slots()) * 0.02
+
+
+def streams_seconds(rpf, off):
+    """A club mix's length, from its first packets' samples per block (without reading all of it)."""
+    h = read_at(rpf, off, 0x10000)
+    flags, n = _u16(h, 6), _u32(h, 8)
+    o = 16 + (4 if flags & 0x40 else 0) + (2 * n if flags & 1 else 0) + (4 + 4 * n if flags & 0x20 else 0)
+    count = _u32(h, o) >> 29
+    for i in range(count):
+        c = struct.unpack_from("<Q", h, o + 4 * n + 8 * i)[0]
+        if c >> 56 == 0x48:
+            return _u32(h, (c & 0xFFFFFFF) + 16) / 96000  # stereo samples, counted per ear
+    raise ValueError(f"{off:#x} has no format chunk")
 
 
 def opus_packets(ffmpeg, src, seconds, start=0.0, length=None, fade=False):
@@ -105,10 +129,15 @@ def opus_packets(ffmpeg, src, seconds, start=0.0, length=None, fade=False):
         cmd += ["-t", f"{length:.3f}"]
     cmd += ["-i", src, "-vn", "-ac", "2", "-af", flt, "-c:a", "libopus", "-b:a", "128k", "-vbr", "off",
             "-application", "lowdelay", "-frame_duration", "20", ogg]
-    subprocess.run(cmd, check=True)
+    subprocess.run(cmd, check=True, creationflags=NO_WINDOW)
     data = open(ogg, "rb").read()
     os.remove(ogg)
     os.rmdir(tmp)
+    return _packets(data)
+
+
+def _packets(data):
+    """The Opus packets of an Ogg file, without its two headers."""
     packets, cur, p = [], b"", 0
     while p < len(data):
         if data[p:p + 4] != b"OggS":
@@ -176,3 +205,57 @@ def to_ogg(container_bytes_or_container, out):
         gp += 960 * len(grp)
         pages.append(page(grp, gp, 4 if i + 50 >= len(packets) else 0))
     open(out, "wb").write(b"".join(pages))
+
+
+def mix_packets(ffmpeg, songs, seconds, fade=4.0, progress=lambda s: None):
+    """`songs` one into the next, `fade` seconds across, until `seconds` are full (starting over when they
+    run out), as packets for a club mix. Each song is loudness-matched on its own; the end fades out."""
+    import numpy as np
+    rate, total = 48000, int(round(seconds * 48000)) + 960
+    over = int(fade * rate)
+    up = np.sqrt(np.linspace(0, 1, over, dtype=np.float32))[:, None]
+    fd, ogg = tempfile.mkstemp(suffix=".ogg", prefix="radioswap_")
+    os.close(fd)
+    enc = subprocess.Popen([ffmpeg, "-hide_banner", "-loglevel", "error", "-y", "-f", "f32le", "-ar", "48000", "-ac", "2",
+                            "-i", "-", "-c:a", "libopus", "-b:a", "128k", "-vbr", "off", "-application", "lowdelay",
+                            "-frame_duration", "20", ogg], stdin=subprocess.PIPE, creationflags=NO_WINDOW)
+    try:
+        done, tail, i = 0, None, 0
+
+        def put(x):
+            nonlocal done
+            x = x[: total - done]
+            left = total - done - over  # samples before the last fade
+            if len(x) > left:
+                x = x.copy()
+                a = max(0, left)
+                x[a:] *= np.linspace(1, 0, over, dtype=np.float32)[a - left:a - left + len(x) - a, None]
+            enc.stdin.write(np.clip(x, -1, 1).astype("<f4").tobytes())
+            done += len(x)
+            progress(done / rate)
+
+        while done < total:
+            s = songs[i % len(songs)]
+            i += 1
+            raw = subprocess.run([ffmpeg, "-hide_banner", "-loglevel", "error", "-nostdin", "-ss", f"{s.get('start', 0):.3f}",
+                                  "-t", f"{s['length']:.3f}", "-i", s["file"], "-vn", "-ac", "2", "-af",
+                                  "loudnorm=I=-14:TP=-1.5:LRA=11,aresample=48000", "-f", "f32le", "-"],
+                                 capture_output=True, check=True, creationflags=NO_WINDOW).stdout
+            x = np.frombuffer(raw[: len(raw) // 8 * 8], "<f4").reshape(-1, 2)
+            if len(x) < 2 * over + rate:
+                raise ValueError(f"{s['file']} is too short for a mix")
+            if tail is not None:
+                put(tail * up[::-1] + x[:over] * up)
+                x = x[over:]
+            put(x[:-over])
+            tail = x[-over:]
+        enc.stdin.close()
+        if enc.wait():
+            raise ValueError("ffmpeg could not encode the mix")
+        with open(ogg, "rb") as f:
+            return _packets(f.read())
+    finally:
+        if enc.poll() is None:
+            enc.kill()
+            enc.wait()
+        os.remove(ogg)

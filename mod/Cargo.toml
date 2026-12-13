@@ -1,0 +1,17 @@
+[package]
+name = "radioswap"
+version = "0.2.0"
+edition = "2021"
+license = "MIT"
+
+[lib]
+name = "RadioSwap"
+crate-type = ["cdylib"]
+
+[profile.release]
+opt-level = 2
+panic = "abort"
+strip = true
+
+[workspace]
+members = ["teste", "imagem", "espiao"]

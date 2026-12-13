@@ -34,3 +34,12 @@ SOFTWARE.
 
 `patches/larp-amd-4.6.1-replace-streams.patch` modifies [larp-amd](https://github.com/iceboerg00/larp-amd) and is distributed under its
 GNU General Public License v3.0 (https://www.gnu.org/licenses/gpl-3.0.html).
+
+## ffmpeg (release zip only)
+
+`ffmpeg/ffmpeg.exe` in the packaged release is an unmodified "essentials" build from https://www.gyan.dev/ffmpeg/builds/,
+a separate program under the GNU General Public License v3.0. Sources: https://ffmpeg.org/download.html
+
+## Python, Tcl/Tk, NumPy, Pillow (release zip only)
+
+The packaged window includes them, under their own licences (PSF, Tcl/Tk, BSD and MIT-CMU).

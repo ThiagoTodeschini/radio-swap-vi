@@ -15,6 +15,10 @@ import struct
 import zlib
 
 
+class Full(ValueError):
+    """The texts need more room than their page has."""
+
+
 def joaat(s):
     h = 0
     for c in s.lower().encode():
@@ -83,17 +87,21 @@ def read(f, chunks, keys):
     return out
 
 
-def rewrite(f, chunks, texts):
+def rewrite(f, chunks, texts, skip=None):
     """texts {key: str} put into the table at the same size. Each string page is laid out again from
     its start (every text it holds, equal texts once, no gaps) and every value pointing into it is
     repointed, so any set of texts fits as long as the page's total does. Returns {offset: new plain
     bytes} for the chunks that changed. Raises if a changed label shares its value with one that is not
-    changed, or if a page would overflow."""
+    changed (a list in `skip` collects those labels instead, left as they are), or if a page would overflow."""
     plains = [_inflate(f, o, s) for o, s in chunks]
     d = bytearray(b"".join(plains))
     pages, slot = _layout(d)
     texts = {k: v.encode("utf-8") for k, v in texts.items()}
     missing = [hex(k) for k in texts if k not in slot]
+    if skip is not None:
+        skip += [k for k in texts if k not in slot]
+        texts = {k: v for k, v in texts.items() if k in slot}
+        missing = []
     if missing:
         raise ValueError(f"labels not in this table: {missing[:5]}")
     if any(b"\0" in t for t in texts.values()):
@@ -102,10 +110,19 @@ def rewrite(f, chunks, texts):
     users = {}
     for k, w in slot.items():
         users.setdefault(w, set()).add(k)
-    for k in texts:
+    for k in list(texts):
+        if k not in texts:
+            continue
         others = users[slot[k]] - set(texts)
-        if others:
+        if others and skip is not None:  # every label on this value keeps its old text
+            for o in users[slot[k]] & set(texts):
+                skip.append(o)
+                del texts[o]
+        elif others:
             raise ValueError(f"the value of {k:#010x} is shared with labels not being changed")
+        else:  # labels on one value can only show one text
+            for o in users[slot[k]]:
+                texts[o] = texts[k]
     # every string value, by page: word offset -> its text (new or old)
     by_page = {}
     for w in users:
@@ -121,8 +138,8 @@ def rewrite(f, chunks, texts):
         uniq, pos, place = sorted(set(words.values())), 0, {}
         need = sum(len(t) + 1 for t in uniq)
         if need > size:
-            raise ValueError(f"the texts need {need} bytes, the page holds {size}: shorten some titles or "
-                             f"artists in plan.json")
+            raise Full(f"the texts need {need} bytes, the page holds {size}: shorten some titles or "
+                       f"artists in plan.json")
         body = bytearray(size)
         for t in uniq:
             body[pos:pos + len(t)] = t

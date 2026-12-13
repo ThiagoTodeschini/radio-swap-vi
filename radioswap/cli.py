@@ -247,8 +247,8 @@ def cmd_extras(a):
             path = os.path.join(a.out, f"ttdb_ui.ttpf@{off}.bin")
             open(path, "wb").write(b)
             spec.append(f"ttdb_ui.ttpf@{off}={os.path.abspath(path)}")
-            logo.decode(b, tex["width"], tex["height"]).save(os.path.join(a.out, "logo_preview.png"))
-            print(f"  logo: texture {info['texture']} ({tex['width']}x{tex['height']} BC1), preview logo_preview.png")
+            logo.decode(b, tex["width"], tex["height"], tex["fmt"]).save(os.path.join(a.out, "logo_preview.png"))
+            print(f"  logo: texture {info['texture']} ({tex['width']}x{tex['height']}), preview logo_preview.png")
     line = ";".join(spec)
     with open(os.path.join(a.out, "LARP_REPLACE_STREAMS.txt"), "w", encoding="utf-8") as f:
         f.write(line + "\n")

@@ -5,3 +5,7 @@ extras/
 radioswap-backup/
 *.ogg
 *.bin
+mod/target/
+radioswap/RadioSwap.dll
+dist/
+erro.txt

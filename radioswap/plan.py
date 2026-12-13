@@ -11,6 +11,7 @@ import random
 import re
 import subprocess
 
+NO_WINDOW = getattr(subprocess, "CREATE_NO_WINDOW", 0)
 GAP = 1.5  # seconds of silence between two songs in one slot
 AUDIO = (".mp3", ".flac", ".m4a", ".aac", ".ogg", ".opus", ".wav", ".wma")
 
@@ -22,7 +23,8 @@ def probe(ffmpeg, path, start=0.0, end=None):
         args += ["-to", str(end)]
     # -vn: cover art in a file is a video stream, and with -ss it stalls the run ("too many packets")
     args += ["-i", path, "-vn", "-af", "silencedetect=n=-50dB:d=1.5", "-f", "null", "-"]
-    t = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace").stderr
+    t = subprocess.run(args, capture_output=True, text=True, encoding="utf-8", errors="replace",
+                       creationflags=NO_WINDOW).stderr
     times = re.findall(r"time=(\d+):(\d+):([\d.]+)", t)
     if not times:
         raise ValueError(f"ffmpeg could not read {path}")
@@ -158,4 +160,5 @@ def render_pair(ffmpeg, songs, out_wav):
         parts.append(f"[{i}:a]aresample=48000,aformat=channel_layouts=stereo,loudnorm=I=-14:TP=-1.5:LRA=11,"
                      f"aresample=48000{pad}[a{i}]")
     graph = ";".join(parts) + ";" + "".join(f"[a{i}]" for i in range(len(songs))) + f"concat=n={len(songs)}:v=0:a=1[o]"
-    subprocess.run(args + ["-filter_complex", graph, "-map", "[o]", out_wav], check=True)
+    subprocess.run(args + ["-filter_complex", graph, "-map", "[o]", out_wav], check=True,
+                   creationflags=NO_WINDOW)

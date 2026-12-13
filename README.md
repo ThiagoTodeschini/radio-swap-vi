@@ -8,6 +8,25 @@ your song titles in the radio wheel and swaps the station logo.
 > No game content and no music are in this repository. You need your own copy of the game and your own
 > audio files. Not affiliated with Rockstar Games or Take-Two Interactive.
 
+## The easy way: RadioSwap.exe
+
+Download the release zip, extract it and open **RadioSwap.exe**. Pick your VODKA folder, the game folder, a
+station and your songs, then install. It needs no Python, no ffmpeg and no patched runner: the station name, titles
+and logo are served by a small native mod (`mods\RadioSwap.dll`) that VODKA loads by itself. Several stations can
+be swapped, and each can be undone. The window is in Portuguese for now; the steps are in `LEIA-ME.txt`.
+
+- **Clubs:** The Vault (its secret station shares the audio) and the Bodega the DJ set of Vice City Rap Radio. These
+  are long mixes stored in three layers: music, crowd and room. Your songs go in as one crossfaded mix, in the music
+  layer only.
+- **Updates:** when a new release is out, an update button shows up. It downloads `RadioSwap-update.zip` from this
+  repository's releases, checks its SHA-256 and restarts.
+- **Few songs:** they repeat. No original song is left on a swapped station.
+- **Testing so far:** installing, undoing and the audio written were checked on copies of the game files. The mod and
+  the clubs have not been confirmed in the running game yet: reports are welcome.
+- **The mod** (`mod/`, Rust): it wraps the DirectStorage interface the runner gives the game and answers reads of
+  the replaced chunks from memory. It writes no game file. Build and package with `empacotar.ps1`.
+- **VODKA only for now:** it needs a runner that loads `mods\*.dll`. The command line below works everywhere.
+
 ## Features
 
 - **Any station, any songs:** MP3, FLAC, M4A, OGG, WAV and more, through ffmpeg.
@@ -91,8 +110,8 @@ originals when the game reads them.
   and "feat." tails (`plan` already drops them).
 - **Station names:** known for 20 of the 25 stations. For the others, pass the labels with `--label`.
 - **Logos:** 19 of the 25 stations use BC1 logos, which can be replaced. The image is center-cropped to
-  a square. The 6 BC7 logos (AfroBank, The Vault, Gloriana Blues, The Sniper, Stockyard, Vice City FM)
-  are not supported yet.
+  a square. Five more (AfroBank, Gloriana Blues, The Sniper, Stockyard, Vice City FM) are BC7 and work too.
+  Only The Vault's is not supported.
 
 ## Limits
 

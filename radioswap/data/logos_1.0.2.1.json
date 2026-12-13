@@ -6,8 +6,8 @@
   "height": 256,
   "fmt": 784,
   "chunk_offset": 555607808,
-  "supported": false,
-  "why": "format 0x310 is not BC1"
+  "supported": true,
+  "why": null
  },
  "st_11cea9000": {
   "texture": 9128,
@@ -57,7 +57,7 @@
   "fmt": 784,
   "chunk_offset": null,
   "supported": false,
-  "why": "format 0x310 is not BC1"
+  "why": "not stored whole in a zlib/stored chunk (BCPack or split)"
  },
  "st_160805000": {
   "texture": 7528,
@@ -86,8 +86,8 @@
   "height": 256,
   "fmt": 784,
   "chunk_offset": 149285120,
-  "supported": false,
-  "why": "format 0x310 is not BC1"
+  "supported": true,
+  "why": null
  },
  "st_18a5f8000": {
   "texture": 639,
@@ -96,8 +96,8 @@
   "height": 256,
   "fmt": 784,
   "chunk_offset": 55562240,
-  "supported": false,
-  "why": "format 0x310 is not BC1"
+  "supported": true,
+  "why": null
  },
  "st_19296d000": {
   "texture": 9926,
@@ -156,8 +156,8 @@
   "height": 256,
   "fmt": 784,
   "chunk_offset": 53934592,
-  "supported": false,
-  "why": "format 0x310 is not BC1"
+  "supported": true,
+  "why": null
  },
  "st_202996000": {
   "texture": 5897,
@@ -216,8 +216,8 @@
   "height": 256,
   "fmt": 784,
   "chunk_offset": 632746496,
-  "supported": false,
-  "why": "format 0x310 is not BC1"
+  "supported": true,
+  "why": null
  },
  "st_25fd5b000": {
   "texture": 1228,

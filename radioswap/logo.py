@@ -7,8 +7,8 @@ Layout (from leonida-radio's ttdb.rs, after bcpack-rs):
   ETPF: 'ETPF', count at +8, 16-byte descriptors from +0x10 (w0: width-1 bits 0-13, height-1 bits 14-27;
   w1 low 12 bits = format; w2 bits 0-20 = unpacked offset / 4096), then an 8-byte hash per texture.
 
-Only BC1 logos stored whole in one zlib or stored chunk can be replaced here: the new image is encoded
-to BC1 with the same block layout and served by a runner's stream replacement (LARP_REPLACE_STREAMS),
+BC1 and BC7 logos stored whole in one zlib or stored chunk can be replaced here: the new image is encoded
+to the same format (BC7 as mode 6) with the same block layout and served by a runner's stream replacement (LARP_REPLACE_STREAMS),
 so the .ttpf file itself never changes.
 """
 import struct
@@ -18,11 +18,14 @@ import numpy as np
 from PIL import Image
 
 BC1_FORMATS = (0x238, 0x239)
+BC7_FORMATS = (0x310,)
+ENCODERS = BC1_FORMATS + BC7_FORMATS
 # block index -> (x, y): bit pattern, LSB first (leonida-radio ttdb.rs, whole-texture patterns)
 PATTERNS = {
     (32, 32, 8): "yxxyyxyxyx",
     (64, 64, 8): "xyyxxyxyxxyy",
     (128, 128, 8): "xyxxyyxyxyxyxy",
+    (64, 64, 16): "yyxxyxyxxxyy",
 }
 
 
@@ -37,6 +40,10 @@ def _bits(pattern, idx):
             y |= bit << yi
             yi += 1
     return x, y
+
+
+def _block(fmt):
+    return 16 if fmt in BC7_FORMATS else 8
 
 
 class Store:
@@ -72,7 +79,7 @@ class Store:
 
     def chunk_of(self, tex):
         """The chunk that starts with this texture and holds all of its level 0, or None."""
-        need = (tex["width"] // 4) * (tex["height"] // 4) * 8
+        need = (tex["width"] // 4) * (tex["height"] // 4) * _block(tex["fmt"])
         for c in self.chunks:
             if c["vstart"] == tex["vstart"]:
                 if c["codec"] in (0x00, 0x20) and c["vlen"] >= need:
@@ -87,9 +94,9 @@ class Store:
         return raw[: c["vlen"]]
 
     def why_not(self, tex):
-        if tex["fmt"] not in BC1_FORMATS:
-            return f"format {tex['fmt']:#x} is not BC1"
-        if (tex["width"] // 4, tex["height"] // 4, 8) not in PATTERNS:
+        if tex["fmt"] not in ENCODERS:
+            return f"format {tex['fmt']:#x} is not BC1 or BC7"
+        if (tex["width"] // 4, tex["height"] // 4, _block(tex["fmt"])) not in PATTERNS:
             return f"size {tex['width']}x{tex['height']} has no known block layout"
         if self.chunk_of(tex) is None:
             return "not stored whole in a zlib/stored chunk (BCPack or split)"
@@ -138,38 +145,84 @@ def _encode_block(px):
     return struct.pack("<HHI", c0, c1, idx)
 
 
-def decode(data, w, h):
-    bw, bh = w // 4, h // 4
-    pat = PATTERNS[(bw, bh, 8)]
+_W4 = np.array([0, 4, 9, 13, 17, 21, 26, 30, 34, 38, 43, 47, 51, 55, 60, 64])
+
+
+def _encode_bc7(px):
+    """One BC7 block, mode 6 (one subset, 7-bit ends plus a shared low bit, 4-bit indexes), opaque."""
+    a = np.array(px, dtype=float)
+    m = a.mean(0)
+    v = np.linalg.eigh(np.cov((a - m).T) + 1e-9 * np.eye(3))[1][:, -1]
+    q = (a - m) @ v
+    ends = [np.clip(np.round((np.clip(m + v * e, 0, 255) - 1) / 2), 0, 127).astype(int) for e in (q.min(), q.max())]
+    full = [e * 2 + 1 for e in ends]
+    pal = ((64 - _W4)[:, None] * full[0] + _W4[:, None] * full[1] + 32) >> 6
+    k = ((a[:, None] - pal[None]) ** 2).sum(2).argmin(1)
+    if k[0] > 7:  # the first index has 3 bits: its top bit is taken as 0
+        ends, k = ends[::-1], 15 - k
+    n, pos = 1 << 6, 7
+    for ch in range(3):
+        for e in ends:
+            n |= int(e[ch]) << pos
+            pos += 7
+    n |= (127 | 127 << 7 | 3 << 14) << pos  # alpha 255 and the two low bits
+    pos += 16
+    for i, x in enumerate(k):
+        n |= int(x) << pos
+        pos += 4 if i else 3
+    return n.to_bytes(16, "little")
+
+
+def _decode_bc7(b):
+    """Mode 6 only: what `_encode_bc7` writes."""
+    n = int.from_bytes(b, "little")
+    if n & 127 != 64:
+        raise ValueError("not a mode 6 block")
+    ends = [[((n >> (7 + 14 * c + 7 * s)) & 127) * 2 + 1 for c in range(3)] for s in (0, 1)]
+    pos, out = 65, []
+    for i in range(16):
+        bits = 4 if i else 3
+        w = int(_W4[(n >> pos) & ((1 << bits) - 1)])
+        pos += bits
+        out.append(tuple(((64 - w) * ends[0][c] + w * ends[1][c] + 32) >> 6 for c in range(3)))
+    return out
+
+
+def decode(data, w, h, fmt=0x238):
+    bw, bh, size = w // 4, h // 4, _block(fmt)
+    pat, block = PATTERNS[(bw, bh, size)], _decode_bc7 if size == 16 else _decode_block
     img = Image.new("RGB", (w, h))
     px = img.load()
     for n in range(bw * bh):
         x, y = _bits(pat, n)
-        for j, c in enumerate(_decode_block(data[8 * n: 8 * n + 8])):
+        for j, c in enumerate(block(data[size * n: size * n + size])):
             px[x * 4 + j % 4, y * 4 + j // 4] = c
     return img
 
 
-def encode(image, w, h):
-    """An image (cropped to a centred square first) as BC1 blocks in the store's layout."""
+def encode(image, w, h, fmt=0x238):
+    """An image (cropped to a centred square first) as BC1 or BC7 blocks in the store's layout."""
     img = image.convert("RGB")
     side = min(img.size)
     left, top = (img.width - side) // 2, (img.height - side) // 2
     img = img.crop((left, top, left + side, top + side)).resize((w, h), Image.LANCZOS)
     px = img.load()
-    bw, bh = w // 4, h // 4
-    pat = PATTERNS[(bw, bh, 8)]
-    out = bytearray(bw * bh * 8)
+    bw, bh, size = w // 4, h // 4, _block(fmt)
+    pat, block = PATTERNS[(bw, bh, size)], _encode_bc7 if size == 16 else _encode_block
+    out = bytearray(bw * bh * size)
     for n in range(bw * bh):
         x, y = _bits(pat, n)
-        out[8 * n: 8 * n + 8] = _encode_block([px[x * 4 + j % 4, y * 4 + j // 4] for j in range(16)])
+        out[size * n: size * n + size] = block([px[x * 4 + j % 4, y * 4 + j // 4] for j in range(16)])
     return bytes(out)
 
 
 def replacement(store, tex, image):
     """(file offset of the chunk, its new plain bytes) with the logo replaced."""
+    why = store.why_not(tex)
+    if why:
+        raise ValueError(f"this logo cannot be replaced: {why}")
     c = store.chunk_of(tex)
     data = bytearray(store.plain(c))
-    new = encode(image, tex["width"], tex["height"])
+    new = encode(image, tex["width"], tex["height"], tex["fmt"])
     data[: len(new)] = new
     return c["off"], bytes(data)

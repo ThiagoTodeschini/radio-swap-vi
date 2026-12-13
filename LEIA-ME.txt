@@ -1,0 +1,42 @@
+RADIO SWAP VI - suas músicas nas rádios do GTA VI (VODKA, versão 1.0.2.1 do jogo)
+
+COMO USAR
+1. Extraia o zip inteiro numa pasta qualquer. Não abra o programa de dentro do zip.
+2. Feche o jogo e abra o RadioSwap.exe.
+3. Escolha a pasta do VODKA (onde fica o vodka.exe) e a pasta do jogo (onde fica o audio.rpf).
+4. Escolha a rádio que você quer trocar. Se quiser, escreva um nome novo e escolha uma imagem para o logo.
+5. Adicione suas músicas. Dois cliques no título ou no artista corrigem o texto.
+6. Clique em "Instalar a rádio" e espere. Leva alguns minutos.
+7. Abra o jogo pelo VODKA. A rádio nova aparece na roda do carro.
+
+Para trocar outra rádio, é só repetir. As que você já trocou continuam lá.
+
+BOATES
+No fim da lista de rádios ficam as boates. Suas músicas tocam emendadas, na ordem sorteada, e o barulho do
+público continua. Use músicas de pelo menos 30 segundos. O backup da The Vault ocupa uns 260 MB.
+
+ATUALIZAÇÕES
+Quando sai uma versão nova, aparece o botão "Atualizar". É só clicar: ele baixa, troca e abre de novo.
+
+PARA VOLTAR AO ORIGINAL
+Feche o jogo e clique em "Desfazer esta rádio" ou "Desfazer tudo".
+O backup fica na pasta do jogo, em radioswap-backup. Não apague essa pasta.
+
+BOM SABER
+- Cada rádio tem um número fixo de espaços, com duração fixa. O programa encaixa as músicas sozinho:
+  junta músicas curtas, repete quando são poucas e corta o fim das que não cabem, abaixando o volume.
+- O locutor original da rádio pode falar por cima do começo ou do fim de uma música.
+- Nome e logo não podem ser trocados em algumas rádios. Nesse caso, o programa avisa.
+- Músicas em MP3, FLAC, M4A, OGG, WAV e outros formatos comuns.
+
+SE ALGO DER ERRADO
+- O nome e o logo não mudaram: no VODKA, abra a aba Mods e veja se o RadioSwap está ligado.
+- O Windows mostrou um aviso ao abrir: o programa não tem assinatura digital, por isso o aviso aparece.
+- Deu erro: mande o erro.txt (ao lado do programa) e o VODKA\mods\RadioSwap\radioswap.log.
+
+O que ele muda: só as músicas dentro do audio.rpf, com backup. O nome, os títulos e o logo vêm do mod
+em VODKA\mods; nenhum outro arquivo do jogo é alterado. Não vem nenhum arquivo do jogo nem música junto.
+
+Créditos: leonida-radio, de Csence (formato e lista das rádios) e vicerpf (tabelas de texto).
+O ffmpeg é um programa à parte, sob a licença GPLv3: https://www.gyan.dev/ffmpeg/builds/
+Código do Radio Swap VI (licença MIT): https://github.com/ThiagoTodeschini/radio-swap-vi
