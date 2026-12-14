@@ -30,6 +30,8 @@ BOM SABER
 - Músicas em MP3, FLAC, M4A, OGG, WAV e outros formatos comuns.
 
 SE ALGO DER ERRADO
+- Personagens ou carros com nome errado: era um erro da versão 0.3.0 e anteriores. Feche o jogo, atualize
+  e abra o RadioSwap uma vez: ele corrige sozinho, sem refazer as músicas.
 - O nome e o logo não mudaram: no VODKA, abra a aba Mods e veja se o RadioSwap está ligado.
 - O Windows mostrou um aviso ao abrir: o programa não tem assinatura digital, por isso o aviso aparece.
 - Deu erro: mande o erro.txt (ao lado do programa) e o VODKA\mods\RadioSwap\radioswap.log.

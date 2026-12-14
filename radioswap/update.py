@@ -14,7 +14,7 @@ import sys
 import urllib.request
 import zipfile
 
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 REPO = "ThiagoTodeschini/radio-swap-vi"
 ASSET = "RadioSwap-update.zip"
 LIMIT = 80 << 20

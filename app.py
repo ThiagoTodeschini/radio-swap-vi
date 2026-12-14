@@ -202,9 +202,20 @@ class App(tk.Tk):
                 self.combo.current(0)
             self.station_changed()
             self.msg.set("Escolha a rádio e adicione as músicas.")
+            self.repair()
 
         self.msg.set("Lendo as rádios do jogo...")
         self.work(lambda: easy.usable_stations(easy.check_game(d)), done)
+
+    def repair(self):
+        runner = self.runner.get()
+        if not runner or not easy.outdated(runner):
+            return
+        self.msg.set("Corrigindo os nomes das rádios já instaladas...")
+        self.work(lambda: easy.repair(runner, self.progress), lambda _: (
+            self.msg.set("Pronto: os nomes de personagens e carros foram corrigidos."),
+            messagebox.showinfo("Radio Swap VI", "A versão anterior trocava nomes de personagens e carros no jogo.\n\n"
+                                "Já corrigi as rádios instaladas. Suas músicas continuam iguais.")))
 
     def station(self):
         i = self.combo.current()

@@ -250,6 +250,23 @@ def _rewrite(f, chunks, want):
     raise Problem("Os títulos não cabem no espaço do jogo. Encurte os nomes das músicas.")
 
 
+# Raised when blocks written by older versions must be made again. 2: 0.3.0 and older left the second index
+# of some languages' names (texts._forms) pointing at the wrong texts: characters and cars got random names.
+TEXTS = 2
+
+
+def outdated(runner):
+    state = load_state(runner)
+    return bool(state["stations"]) and state.get("texts", 1) < TEXTS
+
+
+def repair(runner, progress=lambda i, n, t: None):
+    """Makes the blocks of the installed stations again. The songs in audio.rpf are not touched."""
+    state = load_state(runner)
+    need_closed(check_game(state["game"]))
+    return build_extras(runner, state["game"], state, progress)
+
+
 def build_extras(runner, game, state, progress=lambda i, n, t: None):
     """Writes the mod and its blocks for every station in `state`. Returns notes for the user."""
     d, notes = mod_dir(runner), []
@@ -295,6 +312,7 @@ def build_extras(runner, game, state, progress=lambda i, n, t: None):
         shutil.copyfile(dll, os.path.join(runner, "mods", "RadioSwap.dll"))
     elif os.path.exists(os.path.join(runner, "mods", "RadioSwap.dll")):
         os.remove(os.path.join(runner, "mods", "RadioSwap.dll"))
+    state["texts"] = TEXTS
     _atomic(os.path.join(d, "state.json"), json.dumps(state, ensure_ascii=False, indent=1).encode())
     return notes
 

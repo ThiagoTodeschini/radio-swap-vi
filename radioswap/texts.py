@@ -4,6 +4,8 @@ A text table (layout from vicerpf's texttable.rs) is a resource with a header ('
 regions at +0x38 (count u16 at +0x4C), 16 bytes each {u32 kind, u32 size, u64 pointer 0x50000000+off}:
 0x10 = a page of NUL-terminated UTF-8 strings; 0xA8478889 = values, 16 bytes each, whose second u64 is
 string offset << 20 | (4 + page); 0x0101 = the hash map, slots {u32 key, u32 0, u64 index << 24 | 1}.
+0x10075946 (some languages, e.g. pt-BR) = the inflected forms of names ("o Banshee", "do Banshee", and
+the characters' names), 32 bytes each, whose first u64 is a string word like the values' second one.
 Keys are joaat hashes of labels: radio songs use '<track id>S' (title) and '<track id>A' (artist).
 
 Rebuilding data.rpf (as vicerpf can) makes the game hang at a black screen under larp, so nothing is
@@ -70,6 +72,17 @@ def _layout(d):
     return pages, keys
 
 
+def _forms(d):
+    """Offsets of the string words of the inflected forms (no label leads to these)."""
+    regions = _u64(d, 0x38) - 0x50000000
+    for i in range(struct.unpack_from("<H", d, 0x4C)[0]):
+        o = regions + 16 * i
+        if _u32(d, o) == 0x10075946:
+            size, at = _u32(d, o + 4), _u64(d, o + 8) - 0x50000000
+            return list(range(at, at + size - 31, 32))
+    return []
+
+
 def _where(pages, word):
     page = (word & 0xFFFFF) - 4
     return page, pages[page][0] + (word >> 20), pages[page][0]
@@ -133,8 +146,23 @@ def rewrite(f, chunks, texts, skip=None):
         k = next(iter(users[w]))
         t = texts[k] if k in texts else bytes(d[at:d.index(b"\0", at)])
         by_page.setdefault(page, {})[w] = t
+    # the inflected forms point into the same pages: they keep their text and move with it
+    for w in _forms(d):
+        word = _u64(d, w)
+        if (word & 0xFFFFF) < 4:
+            continue
+        page, at, _ = _where(pages, word)
+        by_page.setdefault(page, {})[w] = bytes(d[at:d.index(b"\0", at)])
     for page, words in by_page.items():
         start, size = pages[page]
+        # a string nothing known points at means a reference this code would break: refuse
+        known = {_u64(d, w) >> 20 for w in words}
+        pos = 0
+        while pos < size:
+            end = d.index(b"\0", start + pos) - start
+            if end > pos and pos not in known:
+                raise ValueError(f"page {page} holds a text with an unknown reference at {pos:#x}")
+            pos = end + 1
         uniq, pos, place = sorted(set(words.values())), 0, {}
         need = sum(len(t) + 1 for t in uniq)
         if need > size:
