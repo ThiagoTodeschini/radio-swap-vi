@@ -18,6 +18,7 @@ import tempfile
 import zlib
 
 from . import awc, logo, plan as planner, texts
+from .lang import _
 from .cli import BACKUP, data, stations
 
 RUNNERS = ("vodka.exe", "larp.exe")
@@ -41,7 +42,7 @@ def runner_dir(path):
     """The folder with vodka.exe, from that folder or a file in it."""
     d = path if os.path.isdir(path) else os.path.dirname(path)
     if not any(os.path.isfile(os.path.join(d, r)) for r in RUNNERS):
-        raise Problem("Não achei o vodka.exe nessa pasta. Escolha a pasta onde o VODKA está instalado.")
+        raise Problem(_("Não achei o vodka.exe nessa pasta. Escolha a pasta onde o VODKA está instalado."))
     return d
 
 
@@ -63,10 +64,10 @@ def game_of(runner):
 def check_game(game):
     audio, drpf = os.path.join(game, "audio.rpf"), os.path.join(game, "data.rpf")
     if not os.path.isfile(audio) or not os.path.isfile(drpf):
-        raise Problem("Essa não é a pasta do jogo: faltam o audio.rpf e o data.rpf.")
+        raise Problem(_("Essa não é a pasta do jogo: faltam o audio.rpf e o data.rpf."))
     if os.path.getsize(audio) != data("leonida_index.json")["audioRpfSize"] \
             or os.path.getsize(drpf) != data("texts_1.0.2.1.json")["data_rpf_size"]:
-        raise Problem("Essa versão do jogo não é a 1.0.2.1 (Xbox Series). Só ela é suportada.")
+        raise Problem(_("Essa versão do jogo não é a 1.0.2.1 (Xbox Series). Só ela é suportada."))
     return audio
 
 
@@ -75,8 +76,7 @@ def need_closed(audio):
         with open(audio, "r+b"):
             pass
     except PermissionError:
-        raise Problem("Feche o jogo antes de continuar. Se ele já está fechado, o audio.rpf está como "
-                      "somente leitura: tire essa opção nas Propriedades do arquivo.") from None
+        raise Problem(_("Feche o jogo antes de continuar. Se ele já está fechado, o audio.rpf está como somente leitura: tire essa opção nas Propriedades do arquivo.")) from None
 
 
 def usable_stations(audio):
@@ -96,7 +96,7 @@ def usable_stations(audio):
     out.sort(key=lambda s: s["name"].lower())
     for c in CLUBS:
         slots = [dict(src=p, trackid=None, seconds=round(awc.streams_seconds(audio, int(p, 16)), 2)) for p in c["parts"]]
-        out.append(dict(slug=c["slug"], name=c["name"], slots=slots, can_name=False, can_logo=False, club=True))
+        out.append(dict(slug=c["slug"], name=_(c["name"]), slots=slots, can_name=False, can_logo=False, club=True))
     return out
 
 
@@ -151,9 +151,9 @@ def fit(slots, songs, seed=5):
         return 250 if v == 0 else 0 if v == 1 else 5 * (v - 1) ** 2 if v < 4 else 90 * (v - 2)
 
     best = None
-    for _ in range(3):
+    for _round in range(3):
         g, cnt = [rnd.choice(c[:200]) for c in combos], [0] * n
-        for _, ids in g:
+        for _key, ids in g:
             for i in ids:
                 cnt[i] += 1
         cur, rounds = sum(x[0] for x in g) + sum(map(use, cnt)), 120000
@@ -204,7 +204,7 @@ def encode_slot(ffmpeg, audio, slot, songs, tmp, progress=lambda s: None):
     sec = c.seconds()
     if c.channels > 1:
         if not c.club():
-            raise Problem("O áudio dessa boate não é o esperado.")
+            raise Problem(_("O áudio dessa boate não é o esperado."))
         return bytes(c.data), awc.fill(c, awc.mix_packets(ffmpeg, songs, sec, progress=progress))
     if len(songs) == 1:
         s = songs[0]
@@ -247,7 +247,7 @@ def _rewrite(f, chunks, want):
             return texts.rewrite(f, chunks, cut, skip), limit, skip
         except texts.Full:
             continue
-    raise Problem("Os títulos não cabem no espaço do jogo. Encurte os nomes das músicas.")
+    raise Problem(_("Os títulos não cabem no espaço do jogo. Encurte os nomes das músicas."))
 
 
 # Raised when blocks written by older versions must be made again. 2: 0.3.0 and older left the second index
@@ -281,7 +281,7 @@ def build_extras(runner, game, state, progress=lambda i, n, t: None):
     tables, shortest = data("texts_1.0.2.1.json")["languages"], 200
     with open(os.path.join(game, "data.rpf"), "rb") as f:
         for i, t in enumerate(tables.values()):
-            progress(i, len(tables), "Gravando nomes e títulos")
+            progress(i, len(tables), _("Gravando nomes e títulos"))
             for which, want in (("titles", titles), ("global", names)):
                 if want:
                     new, limit, skip = _rewrite(f, t[which], want)
@@ -289,10 +289,10 @@ def build_extras(runner, game, state, progress=lambda i, n, t: None):
                     shortest = min(shortest, limit)
                     blocks.update({f"data.rpf@{o}": b for o, b in new.items()})
     if shortest < 200:
-        notes.append(f"Alguns títulos foram encurtados para {shortest} letras, o que cabe no jogo.")
+        notes.append(_("Alguns títulos foram encurtados para {n} letras, o que cabe no jogo.", n=shortest))
     kept = sum(texts.joaat(track + "S") in kept for st in state["stations"].values() for track in st["titles"])
     if kept:
-        notes.append(f"{kept} espaço(s) tocam a sua música, mas continuam com o título original: o jogo não deixa trocar.")
+        notes.append(_("{n} espaço(s) tocam a sua música, mas continuam com o título original: o jogo não deixa trocar.", n=kept))
     store = None
     for slug, st in state["stations"].items():
         if st.get("logo"):
@@ -333,17 +333,17 @@ def install(ffmpeg, runner, game, station, songs, name=None, logo_file=None, pro
     audio = check_game(game)
     need_closed(audio)
     if not songs:
-        raise Problem("Adicione pelo menos uma música.")
+        raise Problem(_("Adicione pelo menos uma música."))
     state = load_state(runner)
     if state["stations"] and os.path.normcase(state.get("game", game)) != os.path.normcase(game):
-        raise Problem("Esse VODKA já tem rádios trocadas em outra pasta do jogo. Desfaça lá primeiro.")
+        raise Problem(_("Esse VODKA já tem rádios trocadas em outra pasta do jogo. Desfaça lá primeiro."))
     slots = station["slots"]
-    progress(0, len(slots), "Encaixando as músicas")
+    progress(0, len(slots), _("Encaixando as músicas"))
     club = bool(station.get("club"))
     if club:
         songs = [s for s in songs if s["length"] >= 30]
         if not songs:
-            raise Problem("Para a boate, use músicas de pelo menos 30 segundos.")
+            raise Problem(_("Para a boate, use músicas de pelo menos 30 segundos."))
     grid = spread(slots, songs) if club else fit(slots, songs)
     tmp = tempfile.mkdtemp(prefix="radioswap_")
     try:
@@ -351,11 +351,11 @@ def install(ffmpeg, runner, game, station, songs, name=None, logo_file=None, pro
         bdir = os.path.dirname(path)
         os.makedirs(bdir, exist_ok=True)
         if shutil.disk_usage(bdir).free < 1 << 30 or shutil.disk_usage(tmp).free < 2 << 30:
-            raise Problem("Falta espaço em disco: deixe pelo menos 2 GB livres.")
+            raise Problem(_("Falta espaço em disco: deixe pelo menos 2 GB livres."))
 
         def one(j):
             old, new = encode_slot(ffmpeg, audio, slots[j], [songs[i] for i in grid[j]], tmp,
-                                   (lambda s: progress(int(s), int(slots[0]["seconds"]), "Montando a mixagem, em segundos"))
+                                   (lambda s: progress(int(s), int(slots[0]["seconds"]), _("Montando a mixagem, em segundos")))
                                    if len(slots) == 1 else lambda s: None)
             with open(os.path.join(tmp, slots[j]["src"]), "wb") as f:
                 f.write(new)
@@ -371,7 +371,7 @@ def install(ffmpeg, runner, game, station, songs, name=None, logo_file=None, pro
                         _atomic(os.path.join(bdir, src + ".bin"), old)
                         manifest[src] = dict(size=len(old), sha256=hashlib.sha256(old).hexdigest())
                         _atomic(path, json.dumps(manifest, indent=1).encode())
-                    progress(done + 1, len(slots), "Convertendo: " + songs[grid[j][0]]["title"])
+                    progress(done + 1, len(slots), _("Convertendo: ") + songs[grid[j][0]]["title"])
             except BaseException:
                 ex.shutdown(cancel_futures=True)
                 raise
@@ -395,7 +395,7 @@ def install(ffmpeg, runner, game, station, songs, name=None, logo_file=None, pro
         notes = build_extras(runner, game, state, progress)
         if club:
             notes = []
-        progress(0, 1, "Gravando as músicas no jogo")
+        progress(0, 1, _("Gravando as músicas no jogo"))
         with open(audio, "r+b") as f:
             for s in slots:
                 with open(os.path.join(tmp, s["src"]), "rb") as n:
@@ -409,10 +409,10 @@ def install(ffmpeg, runner, game, station, songs, name=None, logo_file=None, pro
                     new = n.read()
                 f.seek(int(s["src"], 16))
                 if f.read(len(new)) != new:
-                    raise Problem("O audio.rpf não gravou certo. Verifique o disco e clique em Desfazer.")
+                    raise Problem(_("O audio.rpf não gravou certo. Verifique o disco e clique em Desfazer."))
         left = len(songs) - len({i for g in grid for i in g})
         if left:
-            notes.append(f"{left} música(s) ficaram de fora por falta de espaço.")
+            notes.append(_("{n} música(s) ficaram de fora por falta de espaço.", n=left))
         return notes
     finally:
         shutil.rmtree(tmp, ignore_errors=True)
@@ -431,7 +431,7 @@ def undo(runner, game, slug=None):
             with open(os.path.join(os.path.dirname(path), s + ".bin"), "rb") as f:
                 old[s] = f.read()
             if hashlib.sha256(old[s]).hexdigest() != manifest[s]["sha256"]:
-                raise Problem("O backup está danificado. Nada foi mudado.")
+                raise Problem(_("O backup está danificado. Nada foi mudado."))
     with open(audio, "r+b") as f:
         for s, b in old.items():
             f.seek(int(s, 16))

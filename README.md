@@ -13,7 +13,7 @@ your song titles in the radio wheel and swaps the station logo.
 Download the release zip, extract it and open **RadioSwap.exe**. Pick your VODKA folder, the game folder, a
 station and your songs, then install. It needs no Python, no ffmpeg and no patched runner: the station name, titles
 and logo are served by a small native mod (`mods\RadioSwap.dll`) that VODKA loads by itself. Several stations can
-be swapped, and each can be undone. The window is in Portuguese for now; the steps are in `LEIA-ME.txt`.
+be swapped, and each can be undone. The window is in English and Portuguese (it follows Windows; a button switches it); the steps are in `LEIA-ME.txt`.
 
 - **Clubs:** The Vault (its secret station shares the audio) and the Bodega the DJ set of Vice City Rap Radio. These
   are long mixes stored in three layers: music, crowd and room. Your songs go in as one crossfaded mix, in the music

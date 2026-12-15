@@ -42,3 +42,35 @@ em VODKA\mods; nenhum outro arquivo do jogo é alterado. Não vem nenhum arquivo
 Créditos: leonida-radio, de Csence (formato e lista das rádios) e vicerpf (tabelas de texto).
 O ffmpeg é um programa à parte, sob a licença GPLv3: https://www.gyan.dev/ffmpeg/builds/
 Código do Radio Swap VI (licença MIT): https://github.com/ThiagoTodeschini/radio-swap-vi
+
+========================================================================================================
+RADIO SWAP VI - your own songs on GTA VI's radio stations (VODKA, game build 1.0.2.1)
+
+HOW TO USE
+1. Extract the whole zip to any folder. Don't run the program from inside the zip.
+2. Close the game and open RadioSwap.exe. The "Português" / "English" button switches the language.
+3. Choose your VODKA folder (where vodka.exe is) and the game folder (where audio.rpf is).
+4. Choose the station to swap. Optionally type a new name and pick an image for its logo.
+5. Add your songs. Double-click a title or artist to edit it.
+6. Click "Install station" and wait. It takes a few minutes.
+7. Start the game from VODKA. The new station is in the radio wheel, and NPCs and clubs play it too.
+
+To swap another station, do it again. The ones you swapped stay.
+
+CLUBS: at the end of the station list. Your songs play as one mix and the crowd noise stays.
+Use songs of at least 30 seconds. The backup of The Vault takes about 260 MB.
+
+UPDATES: when a new version is out, an "Update" button shows up. Click it: it downloads, swaps and reopens.
+
+BACK TO THE ORIGINAL: close the game and click "Undo this station" or "Undo all".
+The backup is in the game folder, in radioswap-backup. Don't delete that folder.
+
+IF SOMETHING GOES WRONG
+- Characters or cars with wrong names: a bug of 0.3.0 and older. Close the game, update and open RadioSwap
+  once: it fixes itself, without redoing the songs.
+- The name and logo didn't change: in VODKA, open the Mods tab and check that RadioSwap is on.
+- Windows showed a warning: the program has no digital signature, so the warning appears.
+- An error: send erro.txt (next to the program) and VODKA\mods\RadioSwap\radioswap.log.
+
+It changes only the songs inside audio.rpf, with a backup. Name, titles and logo come from the mod in
+VODKA\mods; no other game file is changed. No game file and no music are included.
