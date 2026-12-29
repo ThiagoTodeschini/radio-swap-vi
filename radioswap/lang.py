@@ -102,7 +102,7 @@ EN = {
 }
 
 
-def _(text, **values):
+def _(text, /, **values):  # a value may be called `text` too
     out = EN.get(text, text) if LANG == "en" else text
     return out.format(**values) if values else out
 

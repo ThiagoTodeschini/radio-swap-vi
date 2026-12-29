@@ -108,9 +108,13 @@ class App(tk.Tk):
 
     # work goes to a thread; the window is only touched from here
     def pump(self):
+        self.pumping = self.after(80, self.pump)  # first: an error below must not stop the window
         while not self.q.empty():
             self.q.get()()
-        self.pumping = self.after(80, self.pump)
+
+    def report_callback_exception(self, *error):
+        with open(os.path.join(HERE, "erro.txt"), "w", encoding="utf-8") as f:
+            traceback.print_exception(*error, file=f)
 
     def destroy(self):
         if getattr(self, "pumping", None):
