@@ -5,7 +5,9 @@ State: <runner>/mods/RadioSwap/state.json {"game", "stations": {slug: {name, tit
 The text blocks are always made again from the original data.rpf with every swapped station in them.
 """
 import concurrent.futures
+import glob
 import hashlib
+import io
 import itertools
 import json
 import math
@@ -21,7 +23,7 @@ from . import awc, logo, plan as planner, texts
 from .lang import _
 from .cli import BACKUP, data, stations
 
-RUNNERS = ("vodka.exe", "larp.exe")
+RUNNERS = ("vodka.exe", "vodka-continued.exe", "victory-amd.exe", "victory.exe", "darner.exe", "bogdy.exe", "larp.exe")
 
 
 # Club mixes: one long stream per part, with the crowd and the room in layers of their own (kept).
@@ -39,10 +41,10 @@ class Problem(Exception):
 # -- folders ------------------------------------------------------------------------------------
 
 def runner_dir(path):
-    """The folder with vodka.exe, from that folder or a file in it."""
+    """The folder with the port's program, from that folder or a file in it."""
     d = path if os.path.isdir(path) else os.path.dirname(path)
     if not any(os.path.isfile(os.path.join(d, r)) for r in RUNNERS):
-        raise Problem(_("Não achei o vodka.exe nessa pasta. Escolha a pasta onde o VODKA está instalado."))
+        raise Problem(_("Não achei o port nessa pasta. Escolha a pasta onde fica o programa dele (vodka.exe, victory-amd.exe, darner.exe...)."))
     return d
 
 
@@ -238,13 +240,13 @@ def _atomic(path, b):
     os.replace(path + ".tmp", path)
 
 
-def _rewrite(f, chunks, want):
+def _rewrite(f, chunks, want, gone):
     """texts.rewrite, with the longest texts shortened until the table holds them."""
     for limit in (200, 60, 48, 40, 34, 28, 24, 20, 16, 12, 8):
         cut = {k: v if len(v) <= limit else v[:limit - 1].rstrip() + "…" for k, v in want.items()}
         skip = []
         try:
-            return texts.rewrite(f, chunks, cut, skip), limit, skip
+            return texts.rewrite(f, chunks, cut, skip, gone), limit, skip
         except texts.Full:
             continue
     raise Problem(_("Os títulos não cabem no espaço do jogo. Encurte os nomes das músicas."))
@@ -252,12 +254,49 @@ def _rewrite(f, chunks, want):
 
 # Raised when blocks written by older versions must be made again. 2: 0.3.0 and older left the second index
 # of some languages' names (texts._forms) pointing at the wrong texts: characters and cars got random names.
-TEXTS = 2
+# 3: the mod learned the native engines, and the names go into the table of the Real Car Logos mod if it is there.
+TEXTS = 3
+
+
+def car_names(runner):
+    """{offset in data.rpf: zlib stream} of the names' tables as the Real Car Logos mod (carswap.dll) gives them to
+    the game: the same tables, larger. (Layout of a .carpatch: carswap.c of that mod.)"""
+    out, mods = {}, os.path.join(runner, "mods")
+    if not os.path.isfile(os.path.join(mods, "carswap.dll")):
+        return out
+    for path in sorted(glob.glob(os.path.join(glob.escape(mods), "carswap", "noms_*.carpatch"))):
+        with open(path, "rb") as f:
+            b = f.read()
+        if b[:8] != b"CARPATCH":
+            continue
+        at = 32
+        for _i in range(struct.unpack_from("<I", b, 16)[0]):
+            off, old, new, starts, _z = struct.unpack_from("<QQQII", b, at)
+            at += 32 + 8 * starts + old
+            if starts:  # an entry of the archive: 16 bytes, then its stream
+                out[off + 16] = b[at + 16:at + new]
+            at += new
+    return out
+
+
+class _With:
+    """A file with other bytes at some places, for reads that start there."""
+
+    def __init__(self, f, other):
+        self.f, self.other = f, other
+
+    def seek(self, at):
+        self.now = io.BytesIO(self.other[at]) if at in self.other else self.f
+        if self.now is self.f:
+            self.f.seek(at)
+
+    def read(self, n):
+        return self.now.read(n)
 
 
 def outdated(runner):
     state = load_state(runner)
-    return bool(state["stations"]) and state.get("texts", 1) < TEXTS
+    return bool(state["stations"]) and (state.get("texts", 1) < TEXTS or state.get("cars", []) != sorted(car_names(runner)))
 
 
 def repair(runner, progress=lambda i, n, t: None):
@@ -278,13 +317,18 @@ def build_extras(runner, game, state, progress=lambda i, n, t: None):
         lb = labels.get(slug, {}).get("labels", [])
         if st.get("name") and len(lb) in (1, 2):
             names.update({int(x, 16): st["name"] for x in lb})
-    tables, shortest = data("texts_1.0.2.1.json")["languages"], 200
-    with open(os.path.join(game, "data.rpf"), "rb") as f:
+    tables, shortest, cars = data("texts_1.0.2.1.json")["languages"], 200, car_names(runner)
+    with open(os.path.join(game, "data.rpf"), "rb") as rpf:
+        f = _With(rpf, cars)
         for i, t in enumerate(tables.values()):
             progress(i, len(tables), _("Gravando nomes e títulos"))
             for which, want in (("titles", titles), ("global", names)):
                 if want:
-                    new, limit, skip = _rewrite(f, t[which], want)
+                    chunks, gone = t[which], frozenset()
+                    if chunks[0][0] in cars:  # one stream there, whatever the original had
+                        gone = texts.words(rpf, chunks)
+                        chunks = [(chunks[0][0], len(zlib.decompressobj().decompress(cars[chunks[0][0]])))]
+                    new, limit, skip = _rewrite(f, chunks, want, gone)
                     kept |= set(skip) if which == "titles" else set()
                     shortest = min(shortest, limit)
                     blocks.update({f"data.rpf@{o}": b for o, b in new.items()})
@@ -312,7 +356,7 @@ def build_extras(runner, game, state, progress=lambda i, n, t: None):
         shutil.copyfile(dll, os.path.join(runner, "mods", "RadioSwap.dll"))
     elif os.path.exists(os.path.join(runner, "mods", "RadioSwap.dll")):
         os.remove(os.path.join(runner, "mods", "RadioSwap.dll"))
-    state["texts"] = TEXTS
+    state["texts"], state["cars"] = TEXTS, sorted(cars)
     _atomic(os.path.join(d, "state.json"), json.dumps(state, ensure_ascii=False, indent=1).encode())
     return notes
 
@@ -336,7 +380,7 @@ def install(ffmpeg, runner, game, station, songs, name=None, logo_file=None, pro
         raise Problem(_("Adicione pelo menos uma música."))
     state = load_state(runner)
     if state["stations"] and os.path.normcase(state.get("game", game)) != os.path.normcase(game):
-        raise Problem(_("Esse VODKA já tem rádios trocadas em outra pasta do jogo. Desfaça lá primeiro."))
+        raise Problem(_("Esse port já tem rádios trocadas em outra pasta do jogo. Desfaça lá primeiro."))
     slots = station["slots"]
     progress(0, len(slots), _("Encaixando as músicas"))
     club = bool(station.get("club"))

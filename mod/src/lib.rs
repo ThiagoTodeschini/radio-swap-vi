@@ -1,6 +1,9 @@
-//! RadioSwap.dll: a native mod for VODKA (and other larp-family runners that load `mods\*.dll`).
+//! RadioSwap.dll: a native mod for VODKA, bogdy, Darner and other larp-family runners that load `mods\*.dll`.
 //!
-//! The title reads its archives through the console's DirectStorage interface. This mod takes the
+//! Classic engines map the title as `<runner>-image-<hash>.dll` and give it the console's DirectStorage.
+//! Native ones run the title as the program itself and replace its file functions: see `native.rs`.
+//!
+//! Classic: the title reads its archives through the console's DirectStorage interface. This mod takes the
 //! factory the runner gives the title, replaces two slots of its method table (open file, create
 //! queue) and one of the queue's (enqueue request), and turns a read of a chunk the user replaced
 //! into a read of the same size from memory. No game file is written and no runner file is changed.
@@ -13,8 +16,10 @@ use std::collections::HashMap;
 use std::ffi::c_void;
 use std::io::Write;
 use std::path::{Path, PathBuf};
-use std::sync::atomic::{AtomicBool, AtomicUsize, Ordering::*};
+use std::sync::atomic::{AtomicBool, AtomicU64, AtomicUsize, Ordering::*};
 use std::sync::{Mutex, OnceLock, RwLock};
+
+mod native;
 
 #[link(name = "kernel32")]
 extern "system" {
@@ -22,6 +27,8 @@ extern "system" {
     fn GetModuleFileNameW(module: *mut c_void, out: *mut u16, len: u32) -> u32;
     fn GetCurrentProcess() -> *mut c_void;
     fn K32EnumProcessModules(process: *mut c_void, out: *mut *mut c_void, bytes: u32, needed: *mut u32) -> i32;
+    fn VirtualAlloc(at: *mut c_void, len: usize, kind: u32, protect: u32) -> *mut c_void;
+    fn FlushInstructionCache(process: *mut c_void, at: *const c_void, len: usize) -> i32;
     fn VirtualProtect(at: *mut c_void, len: usize, protect: u32, old: *mut u32) -> i32;
     fn DisableThreadLibraryCalls(module: *mut c_void) -> i32;
 }
@@ -56,10 +63,24 @@ struct Request {
 
 struct Blob {
     archive: String,
+    path: PathBuf,
     plain: u32,
     data: Vec<u8>,
     served: AtomicBool,
     refused: AtomicBool,
+}
+
+impl Blob {
+    /// Whether the title expects as many bytes as this has; it may not when another mod changed the same table
+    /// after RadioSwap made its blocks. The log says which, once.
+    fn fits(&self, offset: u64, expected: u32) -> bool {
+        let ok = self.plain == expected;
+        if !(if ok { &self.served } else { &self.refused }).swap(true, Relaxed) {
+            let what = if ok { "served".to_owned() } else { format!("{} bytes where the game expects {expected}: original kept", self.plain) };
+            log(&format!("{}@{offset} {what}", self.archive));
+        }
+        ok
+    }
 }
 
 type GetFactory = extern "system" fn(*const [u8; 16], *mut *mut c_void) -> i32;
@@ -95,6 +116,7 @@ fn load(dir: &Path) -> HashMap<u64, Vec<Blob>> {
                 let plain = u32::from_le_bytes([b[0], b[1], b[2], b[3]]);
                 out.entry(offset).or_default().push(Blob {
                     archive: archive.to_owned(),
+                    path: e.path(),
                     plain,
                     data: b[4..].to_vec(),
                     served: AtomicBool::new(false),
@@ -174,14 +196,8 @@ fn replaced(r: &Request) -> Option<Request> {
     let files = FILES.read().unwrap_or_else(|e| e.into_inner());
     let archive = &files.iter().find(|f| f.0 == r.source as usize)?.1;
     let b = blobs.iter().find(|b| b.archive == *archive)?;
-    if b.plain > r.destination_size {
-        if !b.refused.swap(true, Relaxed) {
-            log(&format!("{archive}@{}: {} bytes for a destination of {}: original kept", r.offset, b.plain, r.destination_size));
-        }
+    if !b.fits(r.offset, r.destination_size) {
         return None;
-    }
-    if !b.served.swap(true, Relaxed) {
-        log(&format!("{archive}@{} served", r.offset));
     }
     Some(Request {
         options: ZLIB | MEMORY_SOURCE,
@@ -250,6 +266,10 @@ fn run(dll: usize) {
     log(&format!("RadioSwap {}: {n} replacement(s)", env!("CARGO_PKG_VERSION")));
     if n == 0 || BLOBS.set(blobs).is_err() {
         return;
+    }
+    // SAFETY: the running exe's own image.
+    if let Some(base) = unsafe { native::program() } {
+        return native::run(base);
     }
     let tick = std::time::Duration::from_millis(1);
     let mut known = Vec::new();

@@ -10,9 +10,9 @@ your song titles in the radio wheel and swaps the station logo.
 
 ## The easy way: RadioSwap.exe
 
-Download the release zip, extract it and open **RadioSwap.exe**. Pick your VODKA folder, the game folder, a
+Download the release zip, extract it and open **RadioSwap.exe**. Pick your port's folder, the game folder, a
 station and your songs, then install. It needs no Python, no ffmpeg and no patched runner: the station name, titles
-and logo are served by a small native mod (`mods\RadioSwap.dll`) that VODKA loads by itself. Several stations can
+and logo are served by a small native mod (`mods\RadioSwap.dll`) that the port loads by itself. Several stations can
 be swapped, and each can be undone. The window is in English and Portuguese (it follows Windows; a button switches it); the steps are in `LEIA-ME.txt`.
 
 - **Clubs:** The Vault (its secret station shares the audio) and the Bodega the DJ set of Vice City Rap Radio. These
@@ -21,11 +21,16 @@ be swapped, and each can be undone. The window is in English and Portuguese (it 
 - **Updates:** when a new release is out, an update button shows up. It downloads `RadioSwap-update.zip` from this
   repository's releases, checks its SHA-256 and restarts.
 - **Few songs:** they repeat. No original song is left on a swapped station.
-- **Testing so far:** installing, undoing and the audio written were checked on copies of the game files. The mod and
-  the clubs have not been confirmed in the running game yet: reports are welcome.
+- **Testing so far:** names, titles and logos are confirmed in the running game on bogdy 3.1.1 and VODKA Continued
+  1.1.4 Beta 3 (Legacy renderer). Native engines (VODKA Native, bogdy DELUXE, Darner) and the clubs are only tested
+  outside the game so far: reports are welcome.
 - **The mod** (`mod/`, Rust): it wraps the DirectStorage interface the runner gives the game and answers reads of
-  the replaced chunks from memory. It writes no game file. Build and package with `empacotar.ps1`.
-- **VODKA only for now:** it needs a runner that loads `mods\*.dll`. The command line below works everywhere.
+  the replaced chunks from memory. On native engines, where the game never asks for DirectStorage, it takes the
+  place of the game's own file-reading functions and reads the chunks from its files. It writes no game file. Build and package with `empacotar.ps1`.
+- **Ports:** VODKA and VODKA Continued (Legacy and Native), bogdy (3.x and DELUXE) and Darner: it needs a port that
+  loads `mods\*.dll`, with mods on. The command line below works everywhere.
+- **With the Real Car Logos mod:** the station names go into that mod's own text tables, so both work together. Open
+  RadioSwap once after adding or removing it.
 
 ## Features
 
@@ -45,7 +50,9 @@ be swapped, and each can be undone. The window is in English and Portuguese (it 
 | | Songs | Name, titles, logo |
 |---|---|---|
 | **larp-amd 4.6.1** (Windows, RX 9070 XT) | Tested | Tested, with the patch in `patches/` |
-| Other ports (LarpCity, VIctory forks, Darner…) | Expected to work: only the audio data in `audio.rpf` changes | Need a stream replacement like `LARP_REPLACE_STREAMS` |
+| **bogdy 3.1.1**, **VODKA Continued 1.1.4 Beta 3** (Legacy) | Tested | Tested, with RadioSwap.exe |
+| VODKA Native, bogdy DELUXE, Darner | Expected to work | With RadioSwap.exe, not confirmed in the game yet |
+| Other ports (LarpCity, VIctory forks…) | Expected to work: only the audio data in `audio.rpf` changes | Need a stream replacement like `LARP_REPLACE_STREAMS` |
 
 Only the Xbox Series build **1.0.2.1** is supported. The tool checks the file sizes and refuses others.
 

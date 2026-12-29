@@ -27,14 +27,14 @@ class App(tk.Tk):
         self.minsize(720, 600)
         self.songs, self.stations, self.logo, self.busy, self.q = [], [], None, False, queue.Queue()
         self.runner, self.game = tk.StringVar(), tk.StringVar()
-        self.name, self.msg = tk.StringVar(), tk.StringVar(value=_("Comece escolhendo a pasta do VODKA."))
+        self.name, self.msg = tk.StringVar(), tk.StringVar(value=_("Comece escolhendo a pasta do port."))
         self.controls, self.again = [], False
         pad = dict(padx=12, pady=5)
 
         f = ttk.LabelFrame(self, text=_("1. Pastas"))
         f.pack(fill="x", **pad)
         f.columnconfigure(1, weight=1)
-        for r, (label, var, cmd) in enumerate(((_("VODKA (onde fica o vodka.exe)"), self.runner, self.pick_runner),
+        for r, (label, var, cmd) in enumerate(((_("Port (vodka.exe, victory-amd.exe, darner.exe...)"), self.runner, self.pick_runner),
                                                (_("Jogo (onde fica o audio.rpf)"), self.game, self.pick_game))):
             ttk.Label(f, text=label).grid(row=r, column=0, sticky="w", padx=8, pady=4)
             ttk.Entry(f, textvariable=var, state="readonly").grid(row=r, column=1, sticky="ew", pady=4)
@@ -184,7 +184,7 @@ class App(tk.Tk):
 
     # folders
     def pick_runner(self):
-        d = filedialog.askdirectory(title=_("Pasta do VODKA"))
+        d = filedialog.askdirectory(title=_("Pasta do port"))
         if d:
             try:
                 self.set_runner(easy.runner_dir(d))
@@ -225,10 +225,10 @@ class App(tk.Tk):
         runner = self.runner.get()
         if not runner or not easy.outdated(runner):
             return
-        self.msg.set(_("Corrigindo os nomes das rádios já instaladas..."))
+        self.msg.set(_("Atualizando as rádios já instaladas..."))
         self.work(lambda: easy.repair(runner, self.progress), lambda r: (
-            self.msg.set(_("Pronto: os nomes de personagens e carros foram corrigidos.")),
-            messagebox.showinfo("Radio Swap VI", _("A versão anterior trocava nomes de personagens e carros no jogo.\n\nJá corrigi as rádios instaladas. Suas músicas continuam iguais."))))
+            self.msg.set(_("Pronto: as rádios instaladas foram atualizadas.")),
+            messagebox.showinfo("Radio Swap VI", _("Atualizei o nome, os títulos e o logo das rádios já instaladas para os ports atuais.\n\nSuas músicas continuam iguais."))))
 
     def station(self):
         i = self.combo.current()
@@ -312,7 +312,7 @@ class App(tk.Tk):
     # the two big buttons
     def ready(self):
         if not self.runner.get() or not self.game.get() or not self.station():
-            self.fail(_("Escolha primeiro a pasta do VODKA e a pasta do jogo."))
+            self.fail(_("Escolha primeiro a pasta do port e a pasta do jogo."))
             return False
         return True
 
@@ -326,7 +326,7 @@ class App(tk.Tk):
 
         def done(notes):
             self.msg.set(_("Pronto!"))
-            messagebox.showinfo("Radio Swap VI", "\n\n".join([_("Pronto! Abra o jogo pelo VODKA e vá até a boate.") if s.get("club") else _("Rádio instalada. Abra o jogo pelo VODKA e procure a rádio na roda do carro.")] + notes))
+            messagebox.showinfo("Radio Swap VI", "\n\n".join([_("Pronto! Abra o jogo e vá até a boate.") if s.get("club") else _("Rádio instalada. Abra o jogo e procure a rádio na roda do carro.")] + notes))
 
         self.work(lambda: easy.install(*args), done)
 

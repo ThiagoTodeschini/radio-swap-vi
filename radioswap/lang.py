@@ -7,9 +7,9 @@ LANG = "pt"
 
 EN = {
     # window
-    "Comece escolhendo a pasta do VODKA.": "Start by choosing your VODKA folder.",
+    "Comece escolhendo a pasta do port.": "Start by choosing your port's folder.",
     "1. Pastas": "1. Folders",
-    "VODKA (onde fica o vodka.exe)": "VODKA (where vodka.exe is)",
+    "Port (vodka.exe, victory-amd.exe, darner.exe...)": "Port (vodka.exe, victory-amd.exe, darner.exe...)",
     "Jogo (onde fica o audio.rpf)": "Game (where audio.rpf is)",
     "Escolher...": "Browse...",
     "2. Rádio": "2. Station",
@@ -34,17 +34,17 @@ EN = {
     "Atualizar para {v}": "Update to {v}",
     "Saiu a versão {v}. Clique em Atualizar: leva alguns segundos.": "Version {v} is out. Click Update: it takes a few seconds.",
     "Baixando a atualização...": "Downloading the update...",
-    "Pasta do VODKA": "VODKA folder",
+    "Pasta do port": "Port folder",
     "Agora escolha a pasta do jogo.": "Now choose the game folder.",
     "Pasta do jogo": "Game folder",
     "mixagem": "mix",
     "{n} espaços": "{n} slots",
     "Escolha a rádio e adicione as músicas.": "Choose the station and add your songs.",
     "Lendo as rádios do jogo...": "Reading the game's stations...",
-    "Corrigindo os nomes das rádios já instaladas...": "Fixing the names of the stations already installed...",
-    "Pronto: os nomes de personagens e carros foram corrigidos.": "Done: character and car names are fixed.",
-    "A versão anterior trocava nomes de personagens e carros no jogo.\n\nJá corrigi as rádios instaladas. Suas músicas continuam iguais.":
-        "The previous version changed character and car names in the game.\n\nThe installed stations are fixed now. Your songs stay the same.",
+    "Atualizando as rádios já instaladas...": "Updating the stations already installed...",
+    "Pronto: as rádios instaladas foram atualizadas.": "Done: the installed stations are up to date.",
+    "Atualizei o nome, os títulos e o logo das rádios já instaladas para os ports atuais.\n\nSuas músicas continuam iguais.":
+        "The name, titles and logo of the installed stations were updated for the current ports.\n\nYour songs stay the same.",
     "boate: só as músicas mudam": "club: only the songs change",
     "esta rádio não aceita logo novo": "this station's logo can't be changed",
     "logo já trocado": "logo already swapped",
@@ -60,11 +60,11 @@ EN = {
     "Confira os títulos e clique em Instalar a rádio.": "Check the titles and click Install station.",
     "Nenhuma música foi encontrada aí.": "No songs were found there.",
     "{n} músicas, {m} min": "{n} songs, {m} min",
-    "Escolha primeiro a pasta do VODKA e a pasta do jogo.": "First choose the VODKA folder and the game folder.",
+    "Escolha primeiro a pasta do port e a pasta do jogo.": "First choose the port folder and the game folder.",
     "Pronto!": "Done!",
-    "Pronto! Abra o jogo pelo VODKA e vá até a boate.": "Done! Start the game from VODKA and go to the club.",
-    "Rádio instalada. Abra o jogo pelo VODKA e procure a rádio na roda do carro.":
-        "Station installed. Start the game from VODKA and find the station in the radio wheel.",
+    "Pronto! Abra o jogo e vá até a boate.": "Done! Start the game and go to the club.",
+    "Rádio instalada. Abra o jogo e procure a rádio na roda do carro.":
+        "Station installed. Start the game and find the station in the radio wheel.",
     "A rádio {name} não foi trocada.": "The station {name} hasn't been swapped.",
     "Voltar a rádio {name} ao original?": "Put the station {name} back to the original?",
     "Voltar todas as rádios ao original?": "Put every station back to the original?",
@@ -74,8 +74,8 @@ EN = {
     # easy.py
     "BOATE: The Vault (e a rádio secreta dela)": "CLUB: The Vault (and its secret station)",
     "BOATE: set do Bodega the DJ (Vice City Rap Radio)": "CLUB: Bodega the DJ set (Vice City Rap Radio)",
-    "Não achei o vodka.exe nessa pasta. Escolha a pasta onde o VODKA está instalado.":
-        "vodka.exe isn't in that folder. Choose the folder where VODKA is installed.",
+    "Não achei o port nessa pasta. Escolha a pasta onde fica o programa dele (vodka.exe, victory-amd.exe, darner.exe...).":
+        "The port isn't in that folder. Choose the folder with its program (vodka.exe, victory-amd.exe, darner.exe...).",
     "Essa não é a pasta do jogo: faltam o audio.rpf e o data.rpf.": "That isn't the game folder: audio.rpf and data.rpf are missing.",
     "Essa versão do jogo não é a 1.0.2.1 (Xbox Series). Só ela é suportada.":
         "This game version isn't 1.0.2.1 (Xbox Series). Only that one is supported.",
@@ -88,8 +88,8 @@ EN = {
     "{n} espaço(s) tocam a sua música, mas continuam com o título original: o jogo não deixa trocar.":
         "{n} slot(s) play your song but keep the original title: the game doesn't let it change.",
     "Adicione pelo menos uma música.": "Add at least one song.",
-    "Esse VODKA já tem rádios trocadas em outra pasta do jogo. Desfaça lá primeiro.":
-        "This VODKA already has stations swapped in another game folder. Undo them there first.",
+    "Esse port já tem rádios trocadas em outra pasta do jogo. Desfaça lá primeiro.":
+        "This port already has stations swapped in another game folder. Undo them there first.",
     "Encaixando as músicas": "Fitting the songs",
     "Para a boate, use músicas de pelo menos 30 segundos.": "For the club, use songs of at least 30 seconds.",
     "Falta espaço em disco: deixe pelo menos 2 GB livres.": "Not enough disk space: leave at least 2 GB free.",

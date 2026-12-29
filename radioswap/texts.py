@@ -100,12 +100,19 @@ def read(f, chunks, keys):
     return out
 
 
-def rewrite(f, chunks, texts, skip=None):
+def words(f, chunks):
+    """Every string word of the table: what points at a text."""
+    d = b"".join(_inflate(f, o, s) for o, s in chunks)
+    return {_u64(d, w) for w in [*_layout(d)[1].values(), *_forms(d)]}
+
+
+def rewrite(f, chunks, texts, skip=None, gone=frozenset()):
     """texts {key: str} put into the table at the same size. Each string page is laid out again from
     its start (every text it holds, equal texts once, no gaps) and every value pointing into it is
     repointed, so any set of texts fits as long as the page's total does. Returns {offset: new plain
     bytes} for the chunks that changed. Raises if a changed label shares its value with one that is not
-    changed (a list in `skip` collects those labels instead, left as they are), or if a page would overflow."""
+    changed (a list in `skip` collects those labels instead, left as they are), or if a page would overflow.
+    `gone`: words of the table before another mod changed it; a text only those point at is dropped."""
     plains = [_inflate(f, o, s) for o, s in chunks]
     d = bytearray(b"".join(plains))
     pages, slot = _layout(d)
@@ -160,7 +167,7 @@ def rewrite(f, chunks, texts, skip=None):
         pos = 0
         while pos < size:
             end = d.index(b"\0", start + pos) - start
-            if end > pos and pos not in known:
+            if end > pos and pos not in known and (pos << 20 | (4 + page)) not in gone:
                 raise ValueError(f"page {page} holds a text with an unknown reference at {pos:#x}")
             pos = end + 1
         uniq, pos, place = sorted(set(words.values())), 0, {}
