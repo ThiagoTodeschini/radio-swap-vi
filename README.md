@@ -1,5 +1,11 @@
 # Radio Swap VI
 
+![Radio Swap VI: replaces the game's own stations](docs/art.png)
+
+**It replaces, it doesn't add.** The other GTA VI radio mods we know of add new stations to the wheel, or play
+music over the game's stations while you listen. Radio Swap VI is the only one we know of that swaps the songs inside the game's own
+stations: yours are written into the original song slots, so the DJs, ads, NPC cars and clubs keep working around them.
+
 Put your own music on GTA VI's radio stations, on the PC ports of the Xbox Series build 1.0.2.1.
 Pick a station and a folder of your songs. The tool fits them into the station's song slots and writes
 them into your `audio.rpf`, after backing up the originals. Optionally it also renames the station, shows
@@ -14,6 +20,8 @@ Download the release zip, extract it and open **RadioSwap.exe**. Pick your port'
 station and your songs, then install. It needs no Python, no ffmpeg and no patched runner: the station name, titles
 and logo are served by a small native mod (`mods\RadioSwap.dll`) that the port loads by itself. Several stations can
 be swapped, and each can be undone. The window is in English and Portuguese (it follows Windows; a button switches it); the steps are in `LEIA-ME.txt`.
+
+![The RadioSwap window](docs/window.png)
 
 - **Clubs:** The Vault (its secret station shares the audio) and the Bodega the DJ set of Vice City Rap Radio. These
   are long mixes stored in three layers: music, crowd and room. Your songs go in as one crossfaded mix, in the music
@@ -165,6 +173,9 @@ The tool is under the [MIT License](LICENSE). The files in `patches/` modify lar
 GPL-3.0. Third-party notices are in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Português
+
+**Troca, não adiciona:** os outros mods de rádio que conhecemos criam estações novas ou tocam música por cima
+das rádios do jogo. Este é o único que conhecemos que troca as músicas dentro das próprias rádios do jogo.
 
 **Como usar:** coloque suas músicas numa pasta e rode `plan`, que encaixa as músicas nas vagas da rádio.
 Depois rode `apply`, que grava no `audio.rpf`, guardando os originais. O `restore` desfaz tudo.
